@@ -1,0 +1,333 @@
+openapi: 3.0.0
+info:
+  title: Placement Portal API
+  description: API definitions for the Placement Portal Application backend
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /students:
+    get:
+      summary: Get a list of all students
+      responses:
+        '200':
+          description: A JSON array of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudentSummary'
+  /students/{student_id}:
+    get:
+      summary: Get a single student by ID
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A single student object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentDetail'
+        '404':
+          description: Student not found
+  /companies:
+    get:
+      summary: Get a list of all companies
+      responses:
+        '200':
+          description: A JSON array of companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CompanySummary'
+  /companies/{company_id}:
+    get:
+      summary: Get a single company by ID
+      parameters:
+        - name: company_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A single company object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyDetail'
+        '404':
+          description: Company not found
+  /drives:
+    get:
+      summary: Get a list of all placement drives
+      responses:
+        '200':
+          description: A JSON array of drives
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DriveSummary'
+  /drives/{drive_id}:
+    get:
+      summary: Get a single drive by ID
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A single drive object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriveDetail'
+        '404':
+          description: Drive not found
+  /applications:
+    get:
+      summary: Get a list of all applications
+      responses:
+        '200':
+          description: A JSON array of applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApplicationSummary'
+  /applications/{app_id}:
+    get:
+      summary: Get a single application by ID
+      parameters:
+        - name: app_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A single application object
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationDetail'
+        '404':
+          description: Application not found
+components:
+  schemas:
+    StudentSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        roll_no:
+          type: string
+        branch:
+          type: string
+        cgpa:
+          type: number
+        phone:
+          type: string
+        email:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    StudentDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        roll_no:
+          type: string
+        branch:
+          type: string
+        cgpa:
+          type: number
+        phone:
+          type: string
+        email:
+          type: string
+        applications:
+          type: array
+          items:
+            type: object
+            properties:
+              application_id:
+                type: integer
+              drive_id:
+                type: integer
+              job_title:
+                type: string
+              status:
+                type: string
+              applied_at:
+                type: string
+                format: date-time
+    CompanySummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        company_name:
+          type: string
+        industry:
+          type: string
+        hr_name:
+          type: string
+        website:
+          type: string
+        approval_status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    CompanyDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        company_name:
+          type: string
+        industry:
+          type: string
+        hr_name:
+          type: string
+        hr_contact:
+          type: string
+        website:
+          type: string
+        description:
+          type: string
+        approval_status:
+          type: string
+        drives:
+          type: array
+          items:
+            type: object
+            properties:
+              drive_id:
+                type: integer
+              job_title:
+                type: string
+              status:
+                type: string
+              deadline:
+                type: string
+                format: date-time
+    DriveSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        job_title:
+          type: string
+        company:
+          type: string
+        company_id:
+          type: integer
+        location:
+          type: string
+        package_lpa:
+          type: number
+        eligibility_cgpa:
+          type: number
+        eligibility_branch:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    DriveDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        job_title:
+          type: string
+        job_description:
+          type: string
+        company:
+          type: string
+        company_id:
+          type: integer
+        location:
+          type: string
+        package_lpa:
+          type: number
+        eligibility_cgpa:
+          type: number
+        eligibility_branch:
+          type: string
+        deadline:
+          type: string
+          format: date-time
+        status:
+          type: string
+        total_applicants:
+          type: integer
+    ApplicationSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        student_id:
+          type: integer
+        student_name:
+          type: string
+        drive_id:
+          type: integer
+        job_title:
+          type: string
+        company:
+          type: string
+        status:
+          type: string
+        applied_at:
+          type: string
+          format: date-time
+    ApplicationDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        student_id:
+          type: integer
+        student_name:
+          type: string
+        roll_no:
+          type: string
+        drive_id:
+          type: integer
+        job_title:
+          type: string
+        company:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+        applied_at:
+          type: string
+          format: date-time
