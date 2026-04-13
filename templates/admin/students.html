@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Manage Students — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-people me-2 text-primary"></i>Manage Students</h1>
+    <p class="text-muted small mb-0">View, edit, blacklist or remove student accounts</p>
+  </div>
+  <a href="{{ url_for('admin.search') }}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-search me-1"></i>Search
+  </a>
+</div>
+
+{% if students %}
+<div class="table-responsive pp-card">
+  <table class="table table-hover pp-table mb-0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Roll No</th>
+        <th>Branch</th>
+        <th>CGPA</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Registered</th>
+        <th>Blacklisted</th>
+        <th>Applications</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for student in students %}
+      <tr class="{% if student.user.is_blacklisted %}table-danger{% endif %}">
+        <td class="text-muted fw-medium">{{ student.id }}</td>
+        <td><strong>{{ student.name }}</strong></td>
+        <td><code>{{ student.roll_no or '—' }}</code></td>
+        <td>{{ student.branch or '—' }}</td>
+        <td>
+          {% if student.cgpa %}
+            <span class="badge {% if student.cgpa >= 8 %}bg-success{% elif student.cgpa >= 6 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+              {{ "%.2f"|format(student.cgpa) }}
+            </span>
+          {% else %}—{% endif %}
+        </td>
+        <td class="text-muted small">{{ student.phone or '—' }}</td>
+        <td class="text-muted small">{{ student.user.email }}</td>
+        <td class="text-muted small">{{ student.created_at.strftime('%d %b %Y') }}</td>
+        <td>
+          {% if student.user.is_blacklisted %}
+            <span class="badge bg-danger">Yes</span>
+          {% else %}
+            <span class="badge bg-light text-dark">No</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="badge bg-secondary">{{ student.applications | length }}</span>
+        </td>
+        <td class="text-end">
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="{{ url_for('admin.edit_student', student_id=student.id) }}" class="btn btn-outline-primary btn-sm" title="Edit">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form action="{{ url_for('admin.blacklist_student', student_id=student.id) }}" method="POST" class="d-inline">
+              <button type="submit" class="btn btn-dark btn-sm"
+                      title="{{ 'Un-Blacklist' if student.user.is_blacklisted else 'Blacklist' }}">
+                <i class="bi bi-shield-{{ 'check' if student.user.is_blacklisted else 'slash' }}"></i>
+              </button>
+            </form>
+            <form action="{{ url_for('admin.delete_student', student_id=student.id) }}" method="POST" class="d-inline"
+                  onsubmit="return confirm('Delete {{ student.name }}? All their applications will also be deleted.')">
+              <button type="submit" class="btn btn-danger btn-sm" title="Delete">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="pp-card p-5 text-center">
+  <i class="bi bi-people fs-1 text-muted mb-3"></i>
+  <p class="text-muted">No students registered yet.</p>
+</div>
+{% endif %}
+{% endblock %}

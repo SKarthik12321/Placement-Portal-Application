@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Manage Drives — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-briefcase me-2 text-primary"></i>Manage Placement Drives</h1>
+    <p class="text-muted small mb-0">Approve or reject company placement drives</p>
+  </div>
+</div>
+
+<!-- Status Filter Tabs -->
+<ul class="nav nav-pills mb-4 pp-filter-pills">
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == 'all' %}active{% endif %}"
+       href="{{ url_for('admin.drives', status='all') }}">All</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}"
+       href="{{ url_for('admin.drives', status='pending') }}">
+       <i class="bi bi-hourglass-split me-1 text-warning"></i>Pending
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == 'approved' %}active{% endif %}"
+       href="{{ url_for('admin.drives', status='approved') }}">
+       <i class="bi bi-check-circle me-1 text-success"></i>Approved
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == 'closed' %}active{% endif %}"
+       href="{{ url_for('admin.drives', status='closed') }}">
+       <i class="bi bi-archive me-1 text-secondary"></i>Closed
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == 'rejected' %}active{% endif %}"
+       href="{{ url_for('admin.drives', status='rejected') }}">
+       <i class="bi bi-x-circle me-1 text-danger"></i>Rejected
+    </a>
+  </li>
+</ul>
+
+{% if drives %}
+<div class="table-responsive pp-card">
+  <table class="table table-hover pp-table mb-0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Job Title</th>
+        <th>Company</th>
+        <th>Location</th>
+        <th>Package (LPA)</th>
+        <th>Min CGPA</th>
+        <th>Deadline</th>
+        <th>Applicants</th>
+        <th>Status</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for drive in drives %}
+      <tr>
+        <td class="text-muted">{{ drive.id }}</td>
+        <td>
+          <strong>{{ drive.job_title }}</strong>
+          {% if drive.job_description %}
+            <br><small class="text-muted">{{ drive.job_description[:50] }}{% if drive.job_description|length > 50 %}…{% endif %}</small>
+          {% endif %}
+        </td>
+        <td>{{ drive.company.company_name }}</td>
+        <td>{{ drive.location or '—' }}</td>
+        <td>{% if drive.package_lpa %}<strong>₹{{ drive.package_lpa }} LPA</strong>{% else %}—{% endif %}</td>
+        <td>{{ drive.eligibility_cgpa }}</td>
+        <td class="{% if drive.deadline and drive.deadline < today %}text-danger{% else %}text-muted{% endif %} small">
+          {{ drive.deadline.strftime('%d %b %Y') if drive.deadline else '—' }}
+        </td>
+        <td><span class="badge bg-secondary">{{ drive.applications | length }}</span></td>
+        <td><span class="badge pp-badge-{{ drive.status }}">{{ drive.status | capitalize }}</span></td>
+        <td class="text-end">
+          <div class="d-flex gap-2 justify-content-end">
+          {% if drive.status == 'pending' %}
+            <form action="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" method="POST" class="d-inline">
+              <button type="submit" class="btn btn-success btn-sm" title="Approve">
+                <i class="bi bi-check-lg"></i> Approve
+              </button>
+            </form>
+            <form action="{{ url_for('admin.reject_drive', drive_id=drive.id) }}" method="POST" class="d-inline">
+              <button type="submit" class="btn btn-warning btn-sm" title="Reject">
+                <i class="bi bi-x-lg"></i> Reject
+              </button>
+            </form>
+          {% elif drive.status == 'approved' %}
+            <form action="{{ url_for('admin.reject_drive', drive_id=drive.id) }}" method="POST" class="d-inline">
+              <button type="submit" class="btn btn-outline-warning btn-sm">
+                <i class="bi bi-arrow-counterclockwise"></i> Revoke
+              </button>
+            </form>
+          {% elif drive.status == 'rejected' %}
+            <form action="{{ url_for('admin.approve_drive', drive_id=drive.id) }}" method="POST" class="d-inline">
+              <button type="submit" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-check-lg"></i> Approve
+              </button>
+            </form>
+          {% else %}
+            <span class="text-muted small">Closed</span>
+          {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="pp-card p-5 text-center">
+  <i class="bi bi-briefcase fs-1 text-muted mb-3"></i>
+  <p class="text-muted">No drives found for this filter.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const today = new Date();
+</script>
+{% endblock %}

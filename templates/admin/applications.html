@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}All Applications — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-file-earmark-text me-2 text-primary"></i>All Applications</h1>
+    <p class="text-muted small mb-0">Complete history of all student applications</p>
+  </div>
+</div>
+
+<!-- Status Filter -->
+<ul class="nav nav-pills mb-4 pp-filter-pills">
+  {% for s_val, s_label in [('all','All'), ('applied','Applied'), ('shortlisted','Shortlisted'), ('selected','Selected'), ('rejected','Rejected')] %}
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == s_val %}active{% endif %}"
+       href="{{ url_for('admin.applications', status=s_val) }}">{{ s_label }}</a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if applications %}
+<div class="table-responsive pp-card">
+  <table class="table table-hover pp-table mb-0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Student</th>
+        <th>Roll No</th>
+        <th>Drive (Job)</th>
+        <th>Company</th>
+        <th>Applied On</th>
+        <th>Status</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td class="text-muted">{{ app.id }}</td>
+        <td>{{ app.student.name }}</td>
+        <td><code>{{ app.student.roll_no or '—' }}</code></td>
+        <td>{{ app.drive.job_title }}</td>
+        <td>{{ app.drive.company.company_name }}</td>
+        <td class="text-muted small">{{ app.applied_at.strftime('%d %b %Y, %H:%M') }}</td>
+        <td><span class="badge pp-badge-{{ app.status }}">{{ app.status | capitalize }}</span></td>
+        <td class="text-muted small">{{ app.notes or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="pp-card p-5 text-center">
+  <i class="bi bi-file-earmark-text fs-1 text-muted mb-3"></i>
+  <p class="text-muted">No applications found.</p>
+</div>
+{% endif %}
+{% endblock %}

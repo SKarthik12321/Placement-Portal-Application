@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Edit Student — Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-7">
+    <a href="{{ url_for('admin.students') }}" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="bi bi-arrow-left me-1"></i>Back to Students
+    </a>
+    <div class="pp-card p-4">
+      <h1 class="h5 fw-bold mb-4"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Student: {{ student.name }}</h1>
+      <form action="{{ url_for('admin.edit_student', student_id=student.id) }}" method="POST">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="name" class="form-label fw-medium">Full Name</label>
+            <input type="text" id="name" name="name" class="form-control pp-input"
+                   value="{{ student.name }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-medium">Roll Number</label>
+            <input type="text" class="form-control pp-input bg-light" value="{{ student.roll_no }}" disabled>
+            <small class="text-muted">Roll number cannot be changed.</small>
+          </div>
+          <div class="col-md-6">
+            <label for="branch" class="form-label fw-medium">Branch</label>
+            <select id="branch" name="branch" class="form-select pp-input">
+              {% set branches = ['Computer Science & Engineering', 'Information Technology', 'Electronics & Communication', 'Electrical & Electronics', 'Mechanical Engineering', 'Civil Engineering', 'Chemical Engineering', 'Biotechnology', 'Aerospace Engineering', 'Data Science', 'AI/ML', 'Other'] %}
+              <option value="">Select branch</option>
+              {% for b in branches %}
+              <option value="{{ b }}" {% if student.branch == b %}selected{% endif %}>{{ b }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="cgpa" class="form-label fw-medium">CGPA</label>
+            <input type="number" id="cgpa" name="cgpa" class="form-control pp-input"
+                   value="{{ student.cgpa or 0 }}" step="0.01" min="0" max="10">
+          </div>
+          <div class="col-md-3">
+            <label for="phone" class="form-label fw-medium">Phone</label>
+            <input type="tel" id="phone" name="phone" class="form-control pp-input"
+                   value="{{ student.phone or '' }}">
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn pp-btn-primary">
+            <i class="bi bi-save me-1"></i>Save Changes
+          </button>
+          <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

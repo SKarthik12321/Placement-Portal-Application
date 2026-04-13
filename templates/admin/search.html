@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Search — Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h4 fw-bold mb-0"><i class="bi bi-search me-2 text-primary"></i>Search</h1>
+  <p class="text-muted small mb-0">Search students by name, roll number, or phone — or companies by name</p>
+</div>
+
+<!-- Search Form -->
+<div class="pp-card p-4 mb-4">
+  <form action="{{ url_for('admin.search') }}" method="GET" class="row g-3 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="q" class="form-label fw-medium">Search Query</label>
+      <div class="input-group">
+        <span class="input-group-text pp-input-icon"><i class="bi bi-search"></i></span>
+        <input type="text" id="q" name="q" class="form-control pp-input"
+               placeholder="Name, roll number, phone, or company…"
+               value="{{ query }}">
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label fw-medium">Search In</label>
+      <div class="btn-group w-100" role="group">
+        <input type="radio" class="btn-check" name="type" id="t-student" value="student"
+               {% if search_type == 'student' %}checked{% endif %}>
+        <label class="btn btn-outline-primary" for="t-student"><i class="bi bi-people me-1"></i>Students</label>
+
+        <input type="radio" class="btn-check" name="type" id="t-company" value="company"
+               {% if search_type == 'company' %}checked{% endif %}>
+        <label class="btn btn-outline-primary" for="t-company"><i class="bi bi-building me-1"></i>Companies</label>
+
+        <input type="radio" class="btn-check" name="type" id="t-all" value="all"
+               {% if search_type == 'all' %}checked{% endif %}>
+        <label class="btn btn-outline-primary" for="t-all">Both</label>
+      </div>
+    </div>
+    <div class="col-12 col-md-3">
+      <button type="submit" id="btn-search" class="btn pp-btn-primary w-100">
+        <i class="bi bi-search me-2"></i>Search
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if query %}
+  <!-- Student Results -->
+  {% if student_results is defined and student_results %}
+  <h5 class="fw-semibold mb-3"><i class="bi bi-people me-2"></i>Students ({{ student_results | length }})</h5>
+  <div class="table-responsive pp-card mb-4">
+    <table class="table table-hover pp-table mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Name</th><th>Roll No</th><th>Branch</th><th>CGPA</th><th>Phone</th><th>Blacklisted</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in student_results %}
+        <tr class="{% if s.user.is_blacklisted %}table-danger{% endif %}">
+          <td class="text-muted">{{ s.id }}</td>
+          <td><strong>{{ s.name }}</strong></td>
+          <td><code>{{ s.roll_no or '—' }}</code></td>
+          <td>{{ s.branch or '—' }}</td>
+          <td>{{ "%.2f"|format(s.cgpa) if s.cgpa else '—' }}</td>
+          <td>{{ s.phone or '—' }}</td>
+          <td>{% if s.user.is_blacklisted %}<span class="badge bg-danger">Yes</span>{% else %}<span class="badge bg-light text-dark">No</span>{% endif %}</td>
+          <td>
+            <a href="{{ url_for('admin.edit_student', student_id=s.id) }}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif student_results is defined and search_type in ('student', 'all') %}
+  <div class="pp-card p-4 text-center mb-4">
+    <i class="bi bi-person-x fs-2 text-muted"></i>
+    <p class="text-muted mt-2 mb-0">No students found for "<strong>{{ query }}</strong>".</p>
+  </div>
+  {% endif %}
+
+  <!-- Company Results -->
+  {% if company_results is defined and company_results %}
+  <h5 class="fw-semibold mb-3"><i class="bi bi-building me-2"></i>Companies ({{ company_results | length }})</h5>
+  <div class="table-responsive pp-card mb-4">
+    <table class="table table-hover pp-table mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Company Name</th><th>Industry</th><th>Status</th><th>Blacklisted</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in company_results %}
+        <tr class="{% if c.user.is_blacklisted %}table-danger{% endif %}">
+          <td class="text-muted">{{ c.id }}</td>
+          <td><strong>{{ c.company_name }}</strong></td>
+          <td>{{ c.industry or '—' }}</td>
+          <td><span class="badge pp-badge-{{ c.approval_status }}">{{ c.approval_status | capitalize }}</span></td>
+          <td>{% if c.user.is_blacklisted %}<span class="badge bg-danger">Yes</span>{% else %}<span class="badge bg-light text-dark">No</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif company_results is defined and search_type in ('company', 'all') %}
+  <div class="pp-card p-4 text-center mb-4">
+    <i class="bi bi-building-x fs-2 text-muted"></i>
+    <p class="text-muted mt-2 mb-0">No companies found for "<strong>{{ query }}</strong>".</p>
+  </div>
+  {% endif %}
+
+{% else %}
+<div class="pp-card p-5 text-center">
+  <i class="bi bi-search fs-1 text-muted mb-3"></i>
+  <p class="text-muted">Enter a search query above to find students or companies.</p>
+</div>
+{% endif %}
+{% endblock %}

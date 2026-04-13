@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-0">Admin Dashboard</h1>
+    <p class="text-muted small mb-0">Welcome back, {{ current_user.username }}</p>
+  </div>
+  <div class="text-muted small">
+    <i class="bi bi-calendar3 me-1"></i>
+    {{ now.strftime('%d %B %Y') if now is defined else '' }}
+  </div>
+</div>
+
+<!-- ── Alerts for pending actions ── -->
+{% if pending_companies > 0 or pending_drives > 0 %}
+<div class="alert pp-alert-attention d-flex align-items-center mb-4" role="alert">
+  <i class="bi bi-bell-fill me-3 fs-5 text-warning"></i>
+  <div>
+    {% if pending_companies > 0 %}
+      <strong>{{ pending_companies }}</strong> company registration(s) awaiting approval.
+    {% endif %}
+    {% if pending_drives > 0 %}
+      {% if pending_companies > 0 %}&nbsp;|&nbsp;{% endif %}
+      <strong>{{ pending_drives }}</strong> placement drive(s) awaiting approval.
+    {% endif %}
+  </div>
+  <div class="ms-auto">
+    {% if pending_companies > 0 %}
+      <a href="{{ url_for('admin.companies', status='pending') }}" class="btn btn-sm btn-warning me-2">
+        Review Companies
+      </a>
+    {% endif %}
+    {% if pending_drives > 0 %}
+      <a href="{{ url_for('admin.drives', status='pending') }}" class="btn btn-sm btn-warning">
+        Review Drives
+      </a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Stat Cards ── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="pp-stat-card pp-stat-blue">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p class="stat-label">Total Students</p>
+          <h2 class="stat-value">{{ total_students }}</h2>
+        </div>
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      </div>
+      <a href="{{ url_for('admin.students') }}" class="stat-link">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pp-stat-card pp-stat-purple">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p class="stat-label">Total Companies</p>
+          <h2 class="stat-value">{{ total_companies }}</h2>
+        </div>
+        <div class="stat-icon"><i class="bi bi-building-fill"></i></div>
+      </div>
+      <a href="{{ url_for('admin.companies') }}" class="stat-link">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pp-stat-card pp-stat-teal">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p class="stat-label">Placement Drives</p>
+          <h2 class="stat-value">{{ total_drives }}</h2>
+        </div>
+        <div class="stat-icon"><i class="bi bi-briefcase-fill"></i></div>
+      </div>
+      <a href="{{ url_for('admin.drives') }}" class="stat-link">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="pp-stat-card pp-stat-orange">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <p class="stat-label">Total Applications</p>
+          <h2 class="stat-value">{{ total_applications }}</h2>
+        </div>
+        <div class="stat-icon"><i class="bi bi-file-earmark-fill"></i></div>
+      </div>
+      <a href="{{ url_for('admin.applications') }}" class="stat-link">View all <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </div>
+</div>
+
+<!-- ── Charts Row ── -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="pp-card p-3 h-100">
+      <h6 class="fw-semibold mb-3"><i class="bi bi-pie-chart-fill me-2 text-primary"></i>Application Status</h6>
+      <canvas id="appStatusChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="pp-card p-3 h-100">
+      <h6 class="fw-semibold mb-3"><i class="bi bi-bar-chart-fill me-2 text-success"></i>Drives by Status</h6>
+      <canvas id="driveStatusChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── Recent Applications ── -->
+<div class="pp-card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-semibold mb-0"><i class="bi bi-clock-history me-2 text-secondary"></i>Recent Applications</h6>
+    <a href="{{ url_for('admin.applications') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+  </div>
+  {% if recent_apps %}
+  <div class="table-responsive">
+    <table class="table table-hover pp-table mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student</th>
+          <th>Drive</th>
+          <th>Company</th>
+          <th>Status</th>
+          <th>Applied</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in recent_apps %}
+        <tr>
+          <td class="text-muted">{{ app.id }}</td>
+          <td>{{ app.student.name }}</td>
+          <td>{{ app.drive.job_title }}</td>
+          <td>{{ app.drive.company.company_name }}</td>
+          <td><span class="badge pp-badge-{{ app.status }}">{{ app.status | capitalize }}</span></td>
+          <td class="text-muted">{{ app.applied_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted text-center py-3 mb-0">No applications yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Application Status Pie Chart
+  const appCtx = document.getElementById('appStatusChart').getContext('2d');
+  new Chart(appCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Applied', 'Shortlisted', 'Selected', 'Rejected'],
+      datasets: [{
+        data: [{{ app_applied }}, {{ app_shortlisted }}, {{ app_selected }}, {{ app_rejected }}],
+        backgroundColor: ['#3b82f6', '#f59e0b', '#10b981', '#ef4444'],
+        borderWidth: 0
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Drive Status Bar Chart
+  const driveCtx = document.getElementById('driveStatusChart').getContext('2d');
+  new Chart(driveCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Pending', 'Approved', 'Closed', 'Rejected'],
+      datasets: [{
+        label: 'Drives',
+        data: [{{ drives_pending }}, {{ drives_approved }}, {{ drives_closed }}, {{ drives_rejected }}],
+        backgroundColor: ['#f59e0b', '#10b981', '#6b7280', '#ef4444'],
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+  });
+</script>
+{% endblock %}
