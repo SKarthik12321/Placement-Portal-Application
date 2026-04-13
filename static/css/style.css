@@ -1,0 +1,292 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PlacementPortal — Custom CSS
+   Stack: Bootstrap 5 + custom overrides
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Base & Typography ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #f0f2f5;
+  color: #1a1d23;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+/* ── Navbar ─────────────────────────────────────────────────────────────────── */
+.pp-navbar {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+  padding: 0.7rem 0;
+  box-shadow: 0 2px 12px rgba(37,99,235,0.25);
+}
+
+.pp-navbar .navbar-brand {
+  font-size: 1.1rem;
+  letter-spacing: -0.3px;
+}
+
+.pp-navbar .nav-link {
+  font-size: 0.875rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 6px;
+  transition: background 0.18s;
+}
+
+.pp-navbar .nav-link.active,
+.pp-navbar .nav-link:hover {
+  background: rgba(255,255,255,0.15);
+  color: #fff !important;
+}
+
+.text-white-75 { color: rgba(255,255,255,0.85) !important; }
+
+.pp-role-badge {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 0.7rem;
+  border-radius: 999px;
+  padding: 3px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────────── */
+.pp-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+  transition: box-shadow 0.2s;
+}
+
+.pp-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1), 0 8px 32px rgba(0,0,0,0.06); }
+.pp-card-expired { opacity: 0.72; }
+
+/* ── Stat Cards ─────────────────────────────────────────────────────────────── */
+.pp-stat-card {
+  border-radius: 14px;
+  padding: 1.2rem;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pp-stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.18); }
+
+.pp-stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1;
+}
+
+.pp-stat-card .stat-label {
+  font-size: 0.78rem;
+  opacity: 0.85;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pp-stat-card .stat-icon {
+  font-size: 2rem;
+  opacity: 0.25;
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.pp-stat-card .stat-link {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.8);
+  text-decoration: none;
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+
+.pp-stat-card .stat-link:hover { color: #fff; }
+
+.pp-stat-blue   { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+.pp-stat-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+.pp-stat-teal   { background: linear-gradient(135deg, #0d9488, #2dd4bf); }
+.pp-stat-orange { background: linear-gradient(135deg, #ea580c, #f97316); }
+
+/* ── Forms & Inputs ─────────────────────────────────────────────────────────── */
+.pp-input, .pp-input:focus {
+  border-radius: 8px;
+  border: 1.5px solid #e2e8f0;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.pp-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  outline: none;
+}
+
+.pp-input-icon {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  color: #94a3b8;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+}
+
+.input-group .pp-input { border-left: none; border-radius: 0 8px 8px 0; }
+
+/* ── Buttons ────────────────────────────────────────────────────────────────── */
+.pp-btn-primary {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  border: none;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  padding: 0.5rem 1.2rem;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.pp-btn-primary:hover {
+  color: #fff;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+}
+
+.pp-btn-primary:active { transform: translateY(0); }
+
+/* ── Tables ─────────────────────────────────────────────────────────────────── */
+.pp-table {
+  font-size: 0.875rem;
+}
+
+.pp-table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  border-bottom: 1.5px solid #e5e7eb;
+  padding: 0.75rem 1rem;
+  background: #f9fafb;
+}
+
+.pp-table tbody td {
+  padding: 0.7rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.pp-table tbody tr:last-child td { border-bottom: none; }
+
+/* ── Badges ─────────────────────────────────────────────────────────────────── */
+.pp-badge-applied     { background: #dbeafe; color: #1d4ed8; }
+.pp-badge-shortlisted { background: #fef3c7; color: #d97706; }
+.pp-badge-selected    { background: #dcfce7; color: #15803d; }
+.pp-badge-rejected    { background: #fee2e2; color: #dc2626; }
+.pp-badge-pending     { background: #fef3c7; color: #b45309; }
+.pp-badge-approved    { background: #dcfce7; color: #15803d; }
+.pp-badge-closed      { background: #f1f5f9; color: #475569; }
+
+/* ── Alerts ─────────────────────────────────────────────────────────────────── */
+.pp-alert {
+  border-radius: 10px;
+  border: none;
+  font-size: 0.9rem;
+}
+
+.pp-alert-attention {
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pp-info-box {
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+}
+
+/* ── Logo Circle ────────────────────────────────────────────────────────────── */
+.pp-logo-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pp-logo-green  { background: linear-gradient(135deg, #059669, #10b981); }
+.pp-logo-orange { background: linear-gradient(135deg, #ea580c, #f97316); }
+
+/* ── Filter Pills ────────────────────────────────────────────────────────────── */
+.pp-filter-pills .nav-link {
+  border-radius: 999px;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.9rem;
+  color: #6b7280;
+  transition: all 0.18s;
+}
+
+.pp-filter-pills .nav-link.active { background: #2563eb; color: #fff; }
+.pp-filter-pills .nav-link:hover:not(.active) { background: #eff6ff; color: #2563eb; }
+
+/* ── Status Timeline (student applications) ─────────────────────────────────── */
+.pp-status-timeline {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.status-step {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #f3f4f6;
+}
+
+.status-step.done-step {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-step.active-step {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.status-step.rejected-step { background: #fee2e2; color: #dc2626; }
+
+/* ── Info Table (company profile) ────────────────────────────────────────────── */
+.pp-info-table td {
+  padding: 0.3rem 0;
+  font-size: 0.875rem;
+  border: none;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────────── */
+.pp-footer {
+  background: #fff;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* ── Responsive Tweaks ──────────────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .pp-stat-card .stat-value { font-size: 1.5rem; }
+  .pp-stat-card { padding: 1rem; }
+  main { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+}
