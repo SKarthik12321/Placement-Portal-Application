@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}My Applications — Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-file-earmark-text me-2 text-primary"></i>My Applications</h1>
+    <p class="text-muted small mb-0">Your full application history and current status</p>
+  </div>
+  <a href="{{ url_for('student.drives') }}" class="btn btn-sm btn-outline-primary">
+    <i class="bi bi-briefcase me-1"></i>Browse More Drives
+  </a>
+</div>
+
+<!-- Status Filter -->
+<ul class="nav nav-pills mb-4 pp-filter-pills">
+  {% for s_val, s_label in [('all','All'), ('applied','Applied'), ('shortlisted','Shortlisted'), ('selected','Selected'), ('rejected','Rejected')] %}
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == s_val %}active{% endif %}"
+       href="{{ url_for('student.applications', status=s_val) }}">{{ s_label }}</a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if applications %}
+<div class="row g-3">
+  {% for app in applications %}
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="pp-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h6 class="fw-bold mb-0">{{ app.drive.job_title }}</h6>
+        <span class="badge pp-badge-{{ app.status }} ms-2">{{ app.status | capitalize }}</span>
+      </div>
+      <p class="text-primary fw-medium small mb-2">
+        <i class="bi bi-building me-1"></i>{{ app.drive.company.company_name }}
+      </p>
+      <div class="small text-muted mb-3">
+        <div><i class="bi bi-geo-alt me-1"></i>{{ app.drive.location or 'Remote/TBD' }}</div>
+        {% if app.drive.package_lpa %}
+          <div class="text-success fw-medium"><i class="bi bi-currency-rupee me-1"></i>{{ app.drive.package_lpa }} LPA</div>
+        {% endif %}
+        <div><i class="bi bi-calendar-check me-1"></i>Applied {{ app.applied_at.strftime('%d %B %Y at %H:%M') }}</div>
+        {% if app.drive.deadline %}
+          <div>
+            <i class="bi bi-calendar-event me-1"></i>Deadline: {{ app.drive.deadline.strftime('%d %b %Y') }}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Status Timeline -->
+      <div class="pp-status-timeline mb-3">
+        {% set statuses = ['applied', 'shortlisted', 'selected'] %}
+        {% set current_idx = statuses.index(app.status) if app.status in statuses else -1 %}
+        {% if app.status == 'rejected' %}
+          <div class="status-step rejected-step">
+            <i class="bi bi-x-circle-fill text-danger me-2"></i>
+            <span class="text-danger fw-medium">Rejected</span>
+          </div>
+        {% else %}
+          {% for s in statuses %}
+          <div class="status-step {% if app.status == s %}active-step{% elif statuses.index(s) < current_idx %}done-step{% endif %}">
+            <i class="bi bi-{% if statuses.index(s) <= current_idx %}check-circle-fill{% else %}circle{% endif %} me-1"></i>
+            {{ s | capitalize }}
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      {% if app.notes %}
+        <div class="pp-info-box rounded p-2 small text-muted">
+          <i class="bi bi-chat-left-text me-1"></i><em>{{ app.notes }}</em>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="pp-card p-5 text-center">
+  <i class="bi bi-file-earmark-x fs-1 text-muted mb-3"></i>
+  <p class="text-muted mb-3">
+    {% if status_filter == 'all' %}You haven't applied to any drives yet.{% else %}No {{ status_filter }} applications.{% endif %}
+  </p>
+  <a href="{{ url_for('student.drives') }}" class="btn pp-btn-primary">
+    <i class="bi bi-briefcase me-1"></i>Browse Drives
+  </a>
+</div>
+{% endif %}
+{% endblock %}

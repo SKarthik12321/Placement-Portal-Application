@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Browse Drives — Placement Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-briefcase me-2 text-primary"></i>Browse Placement Drives</h1>
+    <p class="text-muted small mb-0">All active, approved placement drives</p>
+  </div>
+</div>
+
+{% if drives %}
+<div class="row g-3">
+  {% for drive in drives %}
+  {% set is_expired = drive.deadline and drive.deadline < today %}
+  {% set has_applied = drive.id in applied_drive_ids %}
+  <div class="col-12 col-lg-6">
+    <div class="pp-card p-4 {% if is_expired %}pp-card-expired{% endif %}">
+      <div class="d-flex justify-content-between align-items-start mb-1">
+        <h5 class="fw-bold mb-0">{{ drive.job_title }}</h5>
+        {% if is_expired %}
+          <span class="badge bg-secondary">Expired</span>
+        {% elif has_applied %}
+          <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Applied</span>
+        {% endif %}
+      </div>
+      <p class="text-primary fw-semibold mb-2">
+        <i class="bi bi-building me-1"></i>{{ drive.company.company_name }}
+      </p>
+      {% if drive.job_description %}
+        <p class="text-muted small mb-3">{{ drive.job_description[:150] }}{% if drive.job_description|length > 150 %}…{% endif %}</p>
+      {% endif %}
+
+      <div class="row g-2 small text-muted mb-3">
+        <div class="col-6">
+          <i class="bi bi-geo-alt me-1 text-secondary"></i>{{ drive.location or 'Remote/TBD' }}
+        </div>
+        <div class="col-6">
+          <i class="bi bi-currency-rupee me-1 text-success"></i>
+          {% if drive.package_lpa %}<strong class="text-success">{{ drive.package_lpa }} LPA</strong>{% else %}Not disclosed{% endif %}
+        </div>
+        <div class="col-6">
+          <i class="bi bi-mortarboard me-1 text-secondary"></i>Min CGPA: {{ drive.eligibility_cgpa }}
+        </div>
+        <div class="col-6">
+          <i class="bi bi-diagram-2 me-1 text-secondary"></i>{{ drive.eligibility_branch or 'All Branches' }}
+        </div>
+        <div class="col-12">
+          <i class="bi bi-calendar-event me-1 {% if is_expired %}text-danger{% else %}text-secondary{% endif %}"></i>
+          Deadline: <strong {% if is_expired %}class="text-danger"{% endif %}>
+            {% if drive.deadline %}{{ drive.deadline.strftime('%d %B %Y') }}{% else %}No deadline{% endif %}
+          </strong>
+          {% if is_expired %}<span class="text-danger">· Closed</span>{% endif %}
+        </div>
+      </div>
+
+      <!-- CGPA Check Warning -->
+      {% if student.cgpa and student.cgpa < drive.eligibility_cgpa %}
+        <div class="alert alert-warning py-2 px-3 mb-3 small">
+          <i class="bi bi-exclamation-triangle me-1"></i>
+          Your CGPA ({{ "%.2f"|format(student.cgpa) }}) is below the minimum required ({{ drive.eligibility_cgpa }}).
+        </div>
+      {% endif %}
+
+      <div class="d-flex gap-2">
+        {% if has_applied %}
+          <button class="btn btn-sm btn-success" disabled>
+            <i class="bi bi-check-lg me-1"></i>Already Applied
+          </button>
+        {% elif is_expired %}
+          <button class="btn btn-sm btn-secondary" disabled>
+            <i class="bi bi-lock me-1"></i>Closed
+          </button>
+        {% else %}
+          <form action="{{ url_for('student.apply', drive_id=drive.id) }}" method="POST" class="d-inline">
+            <button type="submit" class="btn btn-sm pp-btn-primary"
+                    onclick="return confirm('Apply for {{ drive.job_title }} at {{ drive.company.company_name }}?')">
+              <i class="bi bi-send me-1"></i>Apply Now
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="pp-card p-5 text-center">
+  <i class="bi bi-briefcase fs-1 text-muted mb-3"></i>
+  <p class="text-muted">No approved drives available right now. Check back soon!</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-person-circle me-2 text-primary"></i>Hello, {{ student.name }}!</h1>
+    <p class="text-muted small mb-0">{{ student.branch or 'Not set' }} &nbsp;·&nbsp; CGPA: {{ "%.2f"|format(student.cgpa) if student.cgpa else 'N/A' }}</p>
+  </div>
+  <a href="{{ url_for('student.drives') }}" class="btn pp-btn-primary btn-sm">
+    <i class="bi bi-briefcase me-1"></i>Browse Drives
+  </a>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="pp-stat-card pp-stat-blue">
+      <div class="stat-icon"><i class="bi bi-briefcase-fill"></i></div>
+      <h2 class="stat-value">{{ active_drives | length }}</h2>
+      <p class="stat-label">Active Drives</p>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="pp-stat-card pp-stat-teal">
+      <div class="stat-icon"><i class="bi bi-file-earmark-check-fill"></i></div>
+      <h2 class="stat-value">{{ my_applications | length }}</h2>
+      <p class="stat-label">My Applications</p>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="pp-stat-card pp-stat-purple">
+      <div class="stat-icon"><i class="bi bi-star-fill"></i></div>
+      <h2 class="stat-value">{{ my_applications | selectattr('status', 'equalto', 'selected') | list | length }}</h2>
+      <p class="stat-label">Selected</p>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="pp-stat-card pp-stat-orange">
+      <div class="stat-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+      <h2 class="stat-value">{{ my_applications | selectattr('status', 'equalto', 'shortlisted') | list | length }}</h2>
+      <p class="stat-label">Shortlisted</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Active Drives -->
+  <div class="col-md-6">
+    <div class="pp-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-semibold mb-0"><i class="bi bi-briefcase me-2 text-primary"></i>Available Drives</h6>
+        <a href="{{ url_for('student.drives') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      {% if active_drives %}
+      <div class="list-group list-group-flush">
+        {% for drive in active_drives %}
+        <div class="list-group-item border-0 px-0">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="mb-0 fw-semibold">{{ drive.job_title }}</h6>
+              <small class="text-muted">{{ drive.company.company_name }}</small>
+              {% if drive.package_lpa %}
+                <br><small class="text-success fw-medium"><i class="bi bi-currency-rupee"></i>{{ drive.package_lpa }} LPA</small>
+              {% endif %}
+              {% if drive.deadline %}
+                <br><small class="text-danger fw-medium"><i class="bi bi-calendar-event"></i> Last date: {{ drive.deadline.strftime('%d %b %Y') }}</small>
+              {% else %}
+                <br><small class="text-muted"><i class="bi bi-calendar-event"></i> No deadline</small>
+              {% endif %}
+            </div>
+            <div class="text-end">
+              {% if drive.id in applied_drive_ids %}
+                <span class="badge bg-success">Applied</span>
+              {% else %}
+                <form action="{{ url_for('student.apply', drive_id=drive.id) }}" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-sm pp-btn-primary">Apply</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="text-muted text-center py-3 mb-0">No active drives at the moment.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recent Applications -->
+  <div class="col-md-6">
+    <div class="pp-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-semibold mb-0"><i class="bi bi-file-earmark-text me-2 text-primary"></i>My Applications</h6>
+        <a href="{{ url_for('student.applications') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      {% if my_applications %}
+      <div class="list-group list-group-flush">
+        {% for app in my_applications %}
+        <div class="list-group-item border-0 px-0">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="mb-0 fw-semibold">{{ app.drive.job_title }}</h6>
+              <small class="text-muted">{{ app.drive.company.company_name }}</small>
+              <br><small class="text-muted"><i class="bi bi-clock me-1"></i>{{ app.applied_at.strftime('%d %b %Y') }}</small>
+            </div>
+            <span class="badge pp-badge-{{ app.status }}">{{ app.status | capitalize }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="text-muted text-center py-3 mb-0">You haven't applied to any drives yet.</p>
+        <div class="text-center">
+          <a href="{{ url_for('student.drives') }}" class="btn btn-sm pp-btn-primary">Browse Drives</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Profile Completion Hint -->
+{% if not student.resume_filename or not student.phone %}
+<div class="alert pp-alert-attention mt-4 d-flex align-items-center" role="alert">
+  <i class="bi bi-info-circle-fill me-3 text-info fs-5"></i>
+  <div>
+    Complete your profile for the best chances.
+    {% if not student.resume_filename %}Upload your resume.{% endif %}
+    {% if not student.phone %}Add your phone number.{% endif %}
+  </div>
+  <a href="{{ url_for('student.profile') }}" class="btn btn-sm btn-outline-info ms-auto">
+    <i class="bi bi-person-gear me-1"></i>Update Profile
+  </a>
+</div>
+{% endif %}
+{% endblock %}
