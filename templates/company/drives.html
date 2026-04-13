@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}My Drives — {{ current_user.username }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-briefcase me-2 text-primary"></i>My Placement Drives</h1>
+    <p class="text-muted small mb-0">Manage all your placement drives</p>
+  </div>
+  <a href="{{ url_for('company.create_drive') }}" class="btn pp-btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Post New Drive
+  </a>
+</div>
+
+{% if drives %}
+<div class="row g-3">
+  {% for drive in drives %}
+  <div class="col-12 col-lg-6">
+    <div class="pp-card p-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h5 class="fw-bold mb-0">{{ drive.job_title }}</h5>
+        <span class="badge pp-badge-{{ drive.status }} ms-2">{{ drive.status | capitalize }}</span>
+      </div>
+      <p class="text-muted small mb-3">
+        {% if drive.job_description %}{{ drive.job_description[:120] }}{% if drive.job_description|length > 120 %}…{% endif %}{% endif %}
+      </p>
+      <div class="row g-2 mb-3 small text-muted">
+        <div class="col-6"><i class="bi bi-geo-alt me-1"></i>{{ drive.location or 'Remote/TBD' }}</div>
+        <div class="col-6"><i class="bi bi-currency-rupee me-1"></i>{% if drive.package_lpa %}{{ drive.package_lpa }} LPA{% else %}Not disclosed{% endif %}</div>
+        <div class="col-6"><i class="bi bi-mortarboard me-1"></i>Min CGPA: {{ drive.eligibility_cgpa }}</div>
+        <div class="col-6"><i class="bi bi-calendar-event me-1"></i>
+          {% if drive.deadline %}{{ drive.deadline.strftime('%d %b %Y') }}{% else %}No deadline{% endif %}
+        </div>
+        <div class="col-6"><i class="bi bi-people me-1"></i>{{ drive.applications | length }} applicant(s)</div>
+        <div class="col-6"><i class="bi bi-diagram-2 me-1"></i>{{ drive.eligibility_branch or 'All Branches' }}</div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% if drive.applications | length > 0 %}
+          <a href="{{ url_for('company.applicants', drive_id=drive.id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-people me-1"></i>View Applicants
+          </a>
+        {% endif %}
+        {% if drive.status != 'closed' %}
+          <a href="{{ url_for('company.edit_drive', drive_id=drive.id) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </a>
+          <form action="{{ url_for('company.close_drive', drive_id=drive.id) }}" method="POST" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-outline-warning"
+                    onclick="return confirm('Close this drive? Students cannot apply after closing.')">
+              <i class="bi bi-archive me-1"></i>Close
+            </button>
+          </form>
+        {% endif %}
+        <form action="{{ url_for('company.delete_drive', drive_id=drive.id) }}" method="POST" class="d-inline"
+              onsubmit="return confirm('Delete this drive? All applications will be removed.')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash me-1"></i>Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="pp-card p-5 text-center">
+  <i class="bi bi-briefcase fs-1 text-muted mb-3"></i>
+  <p class="text-muted mb-3">You haven't posted any drives yet.</p>
+  <a href="{{ url_for('company.create_drive') }}" class="btn pp-btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Post Your First Drive
+  </a>
+</div>
+{% endif %}
+{% endblock %}

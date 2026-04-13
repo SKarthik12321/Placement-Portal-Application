@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — {{ current_user.username }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <a href="{{ url_for('company.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+    <div class="pp-card p-4">
+      <h1 class="h5 fw-bold mb-4"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Company Profile</h1>
+      <form action="{{ url_for('company.edit_profile') }}" method="POST">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-medium">Company Name</label>
+            <input type="text" class="form-control pp-input bg-light" value="{{ company.company_name }}" disabled>
+            <small class="text-muted">Company name cannot be changed after registration.</small>
+          </div>
+          <div class="col-md-6">
+            <label for="hr_name" class="form-label fw-medium">HR Contact Person</label>
+            <input type="text" id="hr_name" name="hr_name" class="form-control pp-input"
+                   value="{{ company.hr_name or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label for="hr_contact" class="form-label fw-medium">HR Phone</label>
+            <input type="tel" id="hr_contact" name="hr_contact" class="form-control pp-input"
+                   value="{{ company.hr_contact or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label for="website" class="form-label fw-medium">Website</label>
+            <input type="url" id="website" name="website" class="form-control pp-input"
+                   value="{{ company.website or '' }}" placeholder="https://www.company.com">
+          </div>
+          <div class="col-md-6">
+            <label for="industry" class="form-label fw-medium">Industry</label>
+            <input type="text" id="industry" name="industry" class="form-control pp-input"
+                   value="{{ company.industry or '' }}">
+          </div>
+          <div class="col-12">
+            <label for="description" class="form-label fw-medium">Description</label>
+            <textarea id="description" name="description" class="form-control pp-input" rows="3">{{ company.description or '' }}</textarea>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn pp-btn-primary">
+            <i class="bi bi-save me-1"></i>Save Changes
+          </button>
+          <a href="{{ url_for('company.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

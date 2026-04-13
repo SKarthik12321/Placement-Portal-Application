@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Applicants — {{ drive.job_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <a href="{{ url_for('company.drives') }}" class="btn btn-sm btn-outline-secondary mb-2">
+      <i class="bi bi-arrow-left me-1"></i>Back to Drives
+    </a>
+    <h1 class="h4 fw-bold mb-0"><i class="bi bi-people me-2 text-primary"></i>{{ drive.job_title }}</h1>
+    <p class="text-muted small mb-0">
+      {{ drive.company.company_name }} &nbsp;·&nbsp;
+      <span class="badge pp-badge-{{ drive.status }}">{{ drive.status | capitalize }}</span>
+    </p>
+  </div>
+</div>
+
+<!-- Filter by status -->
+<ul class="nav nav-pills mb-4 pp-filter-pills">
+  {% for s_val, s_label in [('all','All'), ('applied','Applied'), ('shortlisted','Shortlisted'), ('selected','Selected'), ('rejected','Rejected')] %}
+  <li class="nav-item">
+    <a class="nav-link {% if status_filter == s_val %}active{% endif %}"
+       href="{{ url_for('company.applicants', drive_id=drive.id, status=s_val) }}">{{ s_label }}</a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if applications %}
+<div class="row g-3">
+  {% for app in applications %}
+  <div class="col-12 col-lg-6">
+    <div class="pp-card p-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h6 class="fw-bold mb-0">{{ app.student.name }}</h6>
+          <span class="text-muted small"><code>{{ app.student.roll_no or 'N/A' }}</code> · {{ app.student.branch or 'N/A' }}</span>
+        </div>
+        <span class="badge pp-badge-{{ app.status }}">{{ app.status | capitalize }}</span>
+      </div>
+      <div class="row g-1 small text-muted mb-3">
+        <div class="col-6"><i class="bi bi-mortarboard me-1"></i>CGPA: {{ "%.2f"|format(app.student.cgpa) if app.student.cgpa else '—' }}</div>
+        <div class="col-6"><i class="bi bi-telephone me-1"></i>{{ app.student.phone or '—' }}</div>
+        <div class="col-6"><i class="bi bi-envelope me-1"></i>{{ app.student.user.email }}</div>
+        <div class="col-6"><i class="bi bi-clock me-1"></i>Applied {{ app.applied_at.strftime('%d %b %Y') }}</div>
+        {% if app.student.resume_filename %}
+        <div class="col-12 mt-1">
+          <i class="bi bi-file-earmark-pdf me-1 text-danger"></i>
+          <a href="{{ url_for('static', filename='uploads/resumes/' + app.student.resume_filename) }}" target="_blank" class="fw-bold">
+            View Resume
+          </a>
+        </div>
+        {% else %}
+        <div class="col-12 mt-1">
+          <span class="text-muted small"><i class="bi bi-file-earmark-x me-1"></i>No resume uploaded</span>
+        </div>
+        {% endif %}
+      </div>
+      {% if app.notes %}
+        <p class="small text-muted bg-light rounded p-2 mb-3"><i class="bi bi-chat-left-text me-1"></i>{{ app.notes }}</p>
+      {% endif %}
+
+      <!-- Update status form -->
+      <form action="{{ url_for('company.update_application', app_id=app.id) }}" method="POST" class="d-flex gap-2 align-items-center">
+        <select name="status" class="form-select form-select-sm pp-input" style="max-width: 160px;">
+          {% for s in ['applied', 'shortlisted', 'selected', 'rejected'] %}
+          <option value="{{ s }}" {% if app.status == s %}selected{% endif %}>{{ s | capitalize }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="notes" class="form-control form-control-sm pp-input"
+               placeholder="Optional note…" value="{{ app.notes or '' }}">
+        <button type="submit" class="btn btn-sm pp-btn-primary" title="Update Status">
+          <i class="bi bi-check-lg"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="pp-card p-5 text-center">
+  <i class="bi bi-person-x fs-1 text-muted mb-3"></i>
+  <p class="text-muted">No applicants for this filter.</p>
+</div>
+{% endif %}
+{% endblock %}

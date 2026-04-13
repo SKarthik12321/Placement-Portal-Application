@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{% if drive %}Edit Drive{% else %}Create Drive{% endif %} — Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <a href="{{ url_for('company.drives') }}" class="btn btn-sm btn-outline-secondary mb-3">
+      <i class="bi bi-arrow-left me-1"></i>Back to Drives
+    </a>
+    <div class="pp-card p-4 p-md-5">
+      <h1 class="h5 fw-bold mb-1">
+        <i class="bi bi-briefcase-fill me-2 text-primary"></i>
+        {% if drive %}Edit Placement Drive{% else %}Post a New Placement Drive{% endif %}
+      </h1>
+      <p class="text-muted small mb-4">
+        {% if drive %}
+          Editing will reset the drive to <strong>Pending</strong> status for re-approval.
+        {% else %}
+          The drive will be submitted for admin approval before students can see it.
+        {% endif %}
+      </p>
+
+      <form action="{% if drive %}{{ url_for('company.edit_drive', drive_id=drive.id) }}{% else %}{{ url_for('company.create_drive') }}{% endif %}"
+            method="POST" novalidate>
+
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="job_title" class="form-label fw-medium">Job Title <span class="text-danger">*</span></label>
+            <input type="text" id="job_title" name="job_title" class="form-control pp-input"
+                   placeholder="e.g. Software Engineer, Data Analyst"
+                   value="{{ drive.job_title if drive else '' }}" required>
+          </div>
+          <div class="col-12">
+            <label for="job_description" class="form-label fw-medium">Job Description</label>
+            <textarea id="job_description" name="job_description" class="form-control pp-input" rows="4"
+                      placeholder="Describe the role, responsibilities, tech stack, etc.">{{ drive.job_description if drive else '' }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label for="location" class="form-label fw-medium">Location</label>
+            <input type="text" id="location" name="location" class="form-control pp-input"
+                   placeholder="e.g. Bangalore, Remote"
+                   value="{{ drive.location if drive else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label for="package_lpa" class="form-label fw-medium">Package (₹ LPA)</label>
+            <input type="number" id="package_lpa" name="package_lpa" class="form-control pp-input"
+                   placeholder="e.g. 12.5" step="0.1" min="0"
+                   value="{{ drive.package_lpa if drive and drive.package_lpa else '' }}">
+          </div>
+
+          <hr class="my-1">
+          <h6 class="fw-semibold text-muted text-uppercase" style="font-size:0.73rem; letter-spacing:0.08em;">
+            <i class="bi bi-funnel me-1"></i>Eligibility Criteria
+          </h6>
+
+          <div class="col-md-4">
+            <label for="eligibility_cgpa" class="form-label fw-medium">Minimum CGPA</label>
+            <input type="number" id="eligibility_cgpa" name="eligibility_cgpa" class="form-control pp-input"
+                   placeholder="e.g. 7.0" step="0.01" min="0" max="10"
+                   value="{{ drive.eligibility_cgpa if drive else '0' }}">
+          </div>
+          <div class="col-md-8">
+            <label for="eligibility_branch" class="form-label fw-medium">Eligible Branches</label>
+            <input type="text" id="eligibility_branch" name="eligibility_branch" class="form-control pp-input"
+                   placeholder="All, or e.g. Computer Science, Information Technology"
+                   value="{{ drive.eligibility_branch if drive else 'All' }}">
+            <small class="text-muted">Type "All" for all branches, or list branches separated by commas.</small>
+          </div>
+          <div class="col-md-6">
+            <label for="deadline" class="form-label fw-medium">Application Deadline</label>
+            <input type="date" id="deadline" name="deadline" class="form-control pp-input"
+                   min="{{ today.isoformat() }}"
+                   value="{{ drive.deadline.isoformat() if drive and drive.deadline else '' }}">
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" id="btn-submit-drive" class="btn pp-btn-primary fw-semibold">
+            <i class="bi bi-send me-1"></i>{% if drive %}Update Drive{% else %}Submit for Approval{% endif %}
+          </button>
+          <a href="{{ url_for('company.drives') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
