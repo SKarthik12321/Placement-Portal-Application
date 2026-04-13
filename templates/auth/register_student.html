@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Register as Student — Placement Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="pp-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="pp-logo-circle pp-logo-green mx-auto mb-3">
+          <i class="bi bi-person-badge-fill fs-1 text-white"></i>
+        </div>
+        <h1 class="h4 fw-bold mb-1">Student Registration</h1>
+        <p class="text-muted small">Create your student account to apply for placement drives</p>
+      </div>
+
+      <form action="{{ url_for('auth.register_student') }}" method="POST" novalidate>
+        <h6 class="fw-semibold text-muted mb-3 text-uppercase" style="font-size:0.75rem; letter-spacing:0.08em;">
+          <i class="bi bi-shield-lock me-1"></i>Account Credentials
+        </h6>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label for="username" class="form-label fw-medium">Username <span class="text-danger">*</span></label>
+            <input type="text" id="username" name="username" class="form-control pp-input"
+                   placeholder="Choose a username" required minlength="3">
+          </div>
+          <div class="col-md-6">
+            <label for="email" class="form-label fw-medium">Email <span class="text-danger">*</span></label>
+            <input type="email" id="email" name="email" class="form-control pp-input"
+                   placeholder="your@email.com" required>
+          </div>
+          <div class="col-md-6">
+            <label for="password" class="form-label fw-medium">Password <span class="text-danger">*</span></label>
+            <input type="password" id="password" name="password" class="form-control pp-input"
+                   placeholder="Min. 8 chars, 1 uppercase, 3 digits, 1 symbol"
+                   pattern="^(?=(?:.*[A-Z]){1})(?=(?:.*[0-9]){3})(?=(?:.*[!@#$%^&*()_+\-=\[\]{};':&quot;|,.<>/?]){1}).{8,}$"
+                   title="Minimum 8 characters with at least 1 uppercase letter, 3 numbers, and 1 special character"
+                   required minlength="8">
+          </div>
+          <div class="col-md-6">
+            <label for="confirm_password" class="form-label fw-medium">Confirm Password <span class="text-danger">*</span></label>
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control pp-input"
+                   placeholder="Repeat password" required>
+          </div>
+        </div>
+
+        <hr class="my-3">
+        <h6 class="fw-semibold text-muted mb-3 text-uppercase" style="font-size:0.75rem; letter-spacing:0.08em;">
+          <i class="bi bi-person me-1"></i>Personal Details
+        </h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="name" class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+            <input type="text" id="name" name="name" class="form-control pp-input"
+                   placeholder="Your full name" required>
+          </div>
+          <div class="col-md-6">
+            <label for="roll_no" class="form-label fw-medium">Roll Number <span class="text-danger">*</span></label>
+            <input type="text" id="roll_no" name="roll_no" class="form-control pp-input"
+                   placeholder="e.g. 21CS001" required>
+          </div>
+          <div class="col-md-6">
+            <label for="branch" class="form-label fw-medium">Branch / Department</label>
+            <select id="branch" name="branch" class="form-select pp-input">
+              <option value="">Select branch</option>
+              <option value="Computer Science & Engineering">Computer Science & Engineering (CSE)</option>
+              <option value="Information Technology">Information Technology (IT)</option>
+              <option value="Electronics & Communication">Electronics & Communication (ECE)</option>
+              <option value="Electrical & Electronics">Electrical & Electronics (EEE)</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+              <option value="Chemical Engineering">Chemical Engineering</option>
+              <option value="Biotechnology">Biotechnology</option>
+              <option value="Aerospace Engineering">Aerospace Engineering</option>
+              <option value="Data Science">Data Science</option>
+              <option value="AI/ML">Artificial Intelligence & Machine Learning</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="cgpa" class="form-label fw-medium">CGPA</label>
+            <input type="number" id="cgpa" name="cgpa" class="form-control pp-input"
+                   placeholder="0.00" step="0.01" min="0" max="10" value="0">
+          </div>
+          <div class="col-md-3">
+            <label for="phone" class="form-label fw-medium">Phone</label>
+            <input type="tel" id="phone" name="phone" class="form-control pp-input"
+                   placeholder="10-digit mobile number (e.g. 9876543210)"
+                   pattern="[6-9][0-9]{9}"
+                   title="Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9"
+                   maxlength="10" minlength="10">
+          <small class="text-muted">10 digits, no country code (e.g. 9876543210)</small>
+          </div>
+        </div>
+
+        <div class="mt-4 d-grid gap-2">
+          <button type="submit" id="btn-register-student" class="btn pp-btn-primary fw-semibold">
+            <i class="bi bi-person-check me-2"></i>Register as Student
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-3">
+        <span class="text-muted small">Already have an account? </span>
+        <a href="{{ url_for('auth.login') }}" class="small fw-semibold">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
